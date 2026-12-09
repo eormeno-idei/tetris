@@ -1,47 +1,178 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tetris Game</title>
+    <title>STRATA CORE — Protocolo de Estabilización</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <div class="game-info">
-            <h1>TETRIS</h1>
-            <div class="score-container">
-                <p>Score: <span id="score">0</span></p>
-                <p>Lines: <span id="lines">0</span></p>
-                <p>Level: <span id="level">1</span></p>
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="brand">
+                <h1>STRATA CORE</h1>
+                <span class="subtitle">Estación Orbital Aethelgard · 2184</span>
             </div>
-            <div class="next-piece-container">
-                <p>Next Piece:</p>
-                <div class="next-piece-preview" id="next-piece"></div>
+            <div class="top-actions">
+                <button id="mute-button" class="btn-secondary" title="Silenciar / Activar sonido (M)">🔊 Audio</button>
+                <button id="story-button" class="btn-secondary" title="Ver bitácora de misión">📖 Historia</button>
             </div>
-            <div class="controls-info">
-                <p>Controls:</p>
-                <ul>
-                    <li>← → : Move</li>
-                    <li>↑ : Rotate</li>
-                    <li>↓ : Soft Drop</li>
-                    <li>Space : Hard Drop</li>
-                    <li>P : Pause</li>
-                </ul>
-            </div>
-            <button id="start-button">Start / Pause</button>
-        </div>
-        <div class="game-board-container">
-            <div class="game-board" id="board"></div>
-        </div>
+        </header>
+
+        <main class="game-layout">
+            <!-- Panel Izquierdo: Estadísticas, Reserva y Pulso -->
+            <aside class="side-panel left-panel">
+                <section class="card stats-card">
+                    <div class="stat-row">
+                        <span class="label">Puntuación</span>
+                        <span id="score" class="value">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Récord</span>
+                        <span id="high-score" class="value accent">0</span>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-box">
+                            <span class="label">Capas</span>
+                            <span id="lines" class="value">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="label">Sector</span>
+                            <span id="level" class="value">1</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="label">Combo</span>
+                            <span id="combo" class="value">x0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card preview-card">
+                    <div class="card-header">
+                        <span>Reserva (C)</span>
+                        <span id="hold-status" class="badge">Lista</span>
+                    </div>
+                    <div class="mini-grid" id="hold-piece"></div>
+                </section>
+
+                <section class="card pulse-card">
+                    <div class="card-header">
+                        <span>Pulso Estabilizador</span>
+                        <span id="pulse-percent" class="badge">0%</span>
+                    </div>
+                    <div class="pulse-bar-track">
+                        <div id="pulse-bar-fill" class="pulse-bar-fill"></div>
+                    </div>
+                    <button id="pulse-button" class="btn-pulse" disabled>⚡ Activar Pulso (E)</button>
+                    <p class="hint">Limpia capas y núcleos brillantes para cargar. Destruye las 2 filas inferiores.</p>
+                </section>
+            </aside>
+
+            <!-- Centro: Tablero de Contención -->
+            <section class="board-section">
+                <div class="game-board-container">
+                    <div class="game-board" id="board" tabindex="0" aria-label="Tablero de Strata Core"></div>
+
+                    <!-- Overlay de Inicio / Pausa -->
+                    <div id="board-overlay" class="board-overlay visible">
+                        <div class="overlay-content">
+                            <p class="overlay-tag">IA V.E.R.A. // ENLACE ACTIVO</p>
+                            <h2 id="overlay-title">Reactor en Espera</h2>
+                            <p id="overlay-text">Ensambla los módulos cristalizados en capas completas para estabilizar el núcleo de Aethelgard.</p>
+                            <button id="overlay-action-btn" class="btn-primary">Iniciar Protocolo</button>
+                        </div>
+                    </div>
+
+                    <!-- Notificación flotante de combos / eventos -->
+                    <div id="event-toast" class="event-toast" aria-live="polite"></div>
+                </div>
+
+                <!-- Controles táctiles para móvil -->
+                <div class="touch-controls" aria-label="Controles táctiles">
+                    <div class="touch-row">
+                        <button class="touch-btn" data-action="hold" title="Reserva">⇄</button>
+                        <button class="touch-btn" data-action="rotate" title="Rotar">↻</button>
+                        <button class="touch-btn" data-action="pulse" title="Pulso">⚡</button>
+                    </div>
+                    <div class="touch-row">
+                        <button class="touch-btn" data-action="left" title="Izquierda">◀</button>
+                        <button class="touch-btn" data-action="down" title="Bajar">▼</button>
+                        <button class="touch-btn" data-action="right" title="Derecha">▶</button>
+                        <button class="touch-btn touch-drop" data-action="drop" title="Caída rápida">⤓</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel Derecho: Siguiente, Historia y Controles -->
+            <aside class="side-panel right-panel">
+                <section class="card preview-card">
+                    <div class="card-header">
+                        <span>Siguiente Módulo</span>
+                        <span id="next-piece-name" class="badge">—</span>
+                    </div>
+                    <div class="mini-grid" id="next-piece"></div>
+                </section>
+
+                <section class="card story-card">
+                    <div class="card-header">
+                        <span id="chapter-title">Sector 1 · Ignición</span>
+                        <span class="badge live">V.E.R.A.</span>
+                    </div>
+                    <p id="story-transmission" class="transmission-text">
+                        "Ingeniero, la cámara gravitacional está inestable. Alinea los primeros estratos antes de que el conducto se sobrecargue."
+                    </p>
+                </section>
+
+                <section class="card controls-card">
+                    <div class="card-header">
+                        <span>Controles</span>
+                    </div>
+                    <ul class="controls-list">
+                        <li><kbd>←</kbd><kbd>→</kbd> Mover</li>
+                        <li><kbd>↑</kbd> / <kbd>X</kbd> Rotar</li>
+                        <li><kbd>↓</kbd> Caída suave (+1)</li>
+                        <li><kbd>Espacio</kbd> Caída total (+2)</li>
+                        <li><kbd>C</kbd> / <kbd>Shift</kbd> Reserva</li>
+                        <li><kbd>E</kbd> Pulso estabilizador</li>
+                        <li><kbd>P</kbd> Pausar · <kbd>M</kbd> Audio</li>
+                    </ul>
+                </section>
+
+                <button id="start-button" class="btn-primary">Iniciar</button>
+            </aside>
+        </main>
     </div>
-    <div id="game-over-modal" class="modal">
+
+    <!-- Modal de Fin de Partida -->
+    <div id="game-over-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
         <div class="modal-content">
-            <h2>Game Over!</h2>
-            <p>Your score: <span id="final-score"></span></p>
-            <button id="restart-button">Play Again</button>
+            <p class="overlay-tag danger">ALERTA DE CONTENCIÓN</p>
+            <h2 id="gameover-heading">Colapso del Reactor</h2>
+            <p id="gameover-story" class="modal-story">El núcleo superó el umbral crítico, pero los datos recuperados ayudarán al próximo intento.</p>
+            <div class="modal-stats">
+                <div><span>Puntuación</span><strong id="final-score">0</strong></div>
+                <div><span>Capas</span><strong id="final-lines">0</strong></div>
+                <div><span>Sector</span><strong id="final-level">1</strong></div>
+            </div>
+            <p id="new-record-badge" class="record-banner hidden">★ ¡NUEVO RÉCORD DE ESTACIÓN! ★</p>
+            <button id="restart-button" class="btn-primary">Reiniciar Protocolo</button>
         </div>
     </div>
+
+    <!-- Modal de Bitácora / Historia -->
+    <div id="story-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="story-heading">
+        <div class="modal-content story-modal-content">
+            <p class="overlay-tag">ARCHIVO DE MISIÓN // AETHELGARD</p>
+            <h2 id="story-heading">Bitácora de Strata Core</h2>
+            <p class="modal-story">
+                Año 2184. El reactor subterráneo <strong>Strata Core</strong> alimenta a toda la estación orbital Aethelgard.
+                Una anomalía cuántica precipita módulos de materia cristalizada de 1, 2, 3 y 5 nodos hacia la cámara de contención.
+            </p>
+            <div id="chapter-log" class="chapter-log"></div>
+            <button id="close-story-button" class="btn-primary">Cerrar Bitácora</button>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
